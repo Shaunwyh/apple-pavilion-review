@@ -1,12 +1,27 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>原型评审 · 访问口令</title>
-<style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4f4f4;color:#252525;font:14px/1.6 "PingFang SC","Hiragino Sans GB",sans-serif}.card{width:min(380px,calc(100% - 36px));background:white;border:1px solid #e8e8e8;border-radius:14px;padding:32px}.mark{width:34px;height:34px;display:grid;place-items:center;background:#ed413c;border-radius:9px;color:white;font-size:18px;font-weight:600}h1{font-size:23px;margin:18px 0 7px}p{color:#888;margin:0 0 22px;font-size:13px}label{display:block;font-size:12px;margin-bottom:7px}input{width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;font:14px monospace;outline-color:#ed413c}button{border:0;width:100%;margin-top:14px;border-radius:6px;background:#ed413c;color:white;font:14px inherit;padding:12px;cursor:pointer}button:disabled{opacity:.65;cursor:progress}#message{font-size:12px;color:#c13c36;min-height:20px;margin:10px 0 0}.foot{font-size:11px;margin:12px 0 0;color:#aaa}</style></head>
-<body><main class="card"><div class="mark">阅</div><h1>原型评审</h1><p>输入分享人提供的口令，查看完整交互方案。</p><form id="unlock-form"><label for="password">访问口令</label><input id="password" type="password" autocomplete="off" required autofocus spellcheck="false"><button id="submit" type="submit">打开原型</button><p id="message" role="alert"></p></form><p class="foot">口令只用于本地解密，不会发送至服务器。</p></main>
-<script>
-const form=document.getElementById('unlock-form'),button=document.getElementById('submit'),message=document.getElementById('message');
-const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let payloadPromise;
-form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;button.textContent='正在打开…';message.textContent='';let payload;
-try{if(!window.crypto?.subtle)throw new Error('请使用支持安全连接的新版浏览器。');payloadPromise??=fetch('./content.6c86561055d9.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw new Error('页面加载失败，请重试。');return r.json();});payload=await payloadPromise;}catch(err){payloadPromise=null;message.textContent=err.message;button.disabled=false;button.textContent='打开原型';return;}
-try{const password=document.getElementById('password').value.trim();const source=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(payload.salt),iterations:payload.iterations,hash:'SHA-256'},source,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(payload.iv)},key,bytes(payload.ciphertext));const html=new TextDecoder().decode(plain);document.open();document.write(html);document.close();}catch(err){message.textContent='口令不正确，请重新输入。';button.disabled=false;button.textContent='打开原型';}});
-</script></body></html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>苹果馆 · 频道楼层方案</title><link rel="stylesheet" href="style.css?v=4"></head>
+<body>
+<header class="review-header"><a href="./" class="review-brand">苹果馆 <span>频道楼层方案 · V4</span></a><span class="private-label">V4</span></header>
+<main class="workspace">
+<aside class="review-panel">
+<h1>苹果馆楼层方案</h1><p class="plan-summary">保留频道页的资源位、主推、营销、帮选和 feed。各楼层独立承接需求。</p>
+<ol class="floor-outline">
+<li><button data-review-floor="banner"><span>01</span><b>Banner</b><small>进入指定活动页</small></button></li>
+<li><button data-review-floor="resources"><span>02</span><b>固定资源位</b><small>iPhone / iPad / Mac 独立跳转</small></button></li>
+<li><button data-review-floor="hot"><span>03</span><b>热销机型 + 同款低价货</b><small>机型给出可选范围，单机给出本机信息</small></button></li>
+<li><button data-review-floor="marketing"><span>04</span><b>低价爆款 / 限时秒杀</b><small>活动入口 + 活动商品</small></button></li>
+<li><button data-review-floor="guide"><span>05</span><b>帮你甄选</b><small>主题 + 商品预览 + 帮选落地页</small></button></li>
+<li><button data-review-floor="feed"><span>06</span><b>全部商品 Feed</b><small>持续浏览与精细筛选</small></button></li>
+</ol>
+<div class="note-row"><b>款和货</b><p>热销层有明确的父子关系。点机型标题看全部同款；点下方单机卡看这一台。型号 Tab 只切型号，不拿“机型 / 单机”分 Tab。</p></div>
+<div class="note-row"><b>楼层隔离</b><p>热销机型切换只换该层推荐；帮选主题只换该层预览；feed 筛选只影响 feed。</p></div>
+<div class="note-row"><b>帮选承接</b><p>沿用附件的“左侧主题 + 右侧筛选、商品”结构。预算只是主题之一，不替换成问卷。</p></div>
+<details class="mapping"><summary>待确认的运营口径</summary><p>热销统计口径、同款低价规则、营销货池、跨层去重与帮选主题选品标准仍需业务确认。低价推荐的最低功能、成色门槛也待确认，不能仅按绝对价格排序上线。</p><p>“两千元苹果手机”在本样例按 1800–2999 元构造货池，未将截图标题擅自解释成硬上限 2000 元。拍照、游戏等主题只演示人工配置货池，不推断性能标签。</p><p>楼层顺序是覆盖需求的顺序，不据浏览行为判定用户“未命中”后才显示帮选；本版所有楼层均可直接到达。侧栏按切换选购主题处理，页头同步主题名并清除旧主题附加条件；右侧筛选作用于当前主题。具体货池仍需对接线上配置。</p></details>
+<div class="review-tools"><button data-review="reset">重置原型</button><a href="assets/source-original.jpg" target="_blank" rel="noreferrer">原频道稿 ↗</a><a href="assets/source-guide.jpg" target="_blank" rel="noreferrer">帮选原图 ↗</a></div>
+<p class="sample-notice">评审原型。热销顺序、活动、库存、价格、机况均为样例；图片来自原稿裁图或设备示意，不是本机实拍。</p>
+</aside>
+<section class="preview-area"><div class="preview-caption"><span id="preview-title">完整频道页</span><span>390px</span></div><div class="phone" id="phone"><div class="phone-status"><b>9:41</b><span>▮▮▮　▰</span></div><div id="app" class="app"></div><div class="home-indicator"></div></div></section>
+</main><dialog id="filter-dialog"></dialog>
+<script src="data.js?v=4"></script><script src="app.js?v=4"></script>
+</body></html>
